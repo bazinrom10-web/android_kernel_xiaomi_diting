@@ -84,7 +84,7 @@ jobs:
       - name: 初始化源码仓库
         run: |
           rm -rf kernel_workspace && mkdir kernel_workspace && cd kernel_workspace
-          git clone --filter=blob:none https://github.com/Winkmoon/android_kernel_xiaomi_diting -b ${{ github.event.inputs.branch || 'master' }} common
+          git clone --single-branch --no-tags https://github.com/Winkmoon/android_kernel_xiaomi_diting -b ${{ github.event.inputs.branch || 'master' }} common
           rm common/android/abi_gki_protected_exports_* || true
       
       - name: 升级到 Linux 5.10.276 (android12-5.10-lts)
@@ -93,7 +93,13 @@ jobs:
           cd kernel_workspace/common
           git remote add ack https://android.googlesource.com/kernel/common
           git fetch --no-tags ack refs/heads/android12-5.10-lts:refs/remotes/ack/android12-5.10-lts
-          git -c user.name="GitHub CI" -c user.email="ci@github.com" merge --no-edit refs/remotes/ack/android12-5.10-lts
+          if ! git -c user.name="GitHub CI" -c user.email="ci@github.com" merge --no-edit refs/remotes/ack/android12-5.10-lts; then
+            echo "::error::合并 android12-5.10-lts 冲突，未合并文件："
+            git diff --name-only --diff-filter=U
+            git status --short
+            exit 1
+          fi
+          echo "合并完成: $(git log -1 --oneline)"
           head -5 Makefile
 
       - name: 集成ReSukiSU
