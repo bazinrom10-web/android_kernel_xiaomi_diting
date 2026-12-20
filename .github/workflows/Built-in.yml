@@ -76,6 +76,8 @@ jobs:
           else
             echo "命中 LLVM 缓存，跳过下载"
           fi
+          wget -q -O /tmp/libicu70.deb http://archive.ubuntu.com/ubuntu/pool/main/i/icu/libicu70_70.1-2ubuntu1.2_amd64.deb
+          sudo dpkg -i /tmp/libicu70.deb
           echo "AOSP_CLANG_PATH=$(pwd)/aosp-clang" >> $GITHUB_ENV
           echo "PATH=$(pwd)/aosp-clang/bin:$PATH" >> $GITHUB_ENV
       - name: 初始化源码仓库
