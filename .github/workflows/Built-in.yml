@@ -53,6 +53,7 @@ jobs:
             libssl-dev \
             libelf-dev \
             bc \
+            patch \
             python3 \
             python-is-python3 \
             make \
@@ -86,6 +87,18 @@ jobs:
           git clone --depth=1 https://github.com/Winkmoon/android_kernel_xiaomi_diting -b ${{ github.event.inputs.branch || 'master' }} common
           rm common/android/abi_gki_protected_exports_* || true
       
+      - name: 升级到 Linux 5.10.276
+        run: |
+          set -euo pipefail
+          cd kernel_workspace/common
+          for n in 271 272 273 274 275 276; do
+            p=$((n - 1))
+            echo "== 应用稳定补丁 5.10.$p -> 5.10.$n =="
+            curl -fL --retry 3 -o "/tmp/patch-$n.xz" "https://cdn.kernel.org/pub/linux/kernel/v5.x/incr/patch-5.10.$p-$n.xz"
+            xz -dc "/tmp/patch-$n.xz" | patch -p1 -s --forward --batch --no-backup-if-mismatch
+          done
+          head -5 Makefile
+
       - name: 集成ReSukiSU
         id: ksu_version
         run: |
