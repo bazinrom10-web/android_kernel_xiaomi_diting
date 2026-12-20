@@ -96,7 +96,10 @@ jobs:
           if ! git -c user.name="GitHub CI" -c user.email="ci@github.com" merge --no-edit refs/remotes/ack/android12-5.10-lts; then
             echo "::error::合并 android12-5.10-lts 冲突，未合并文件："
             git diff --name-only --diff-filter=U
-            git status --short
+            for f in $(git diff --name-only --diff-filter=U); do
+              echo "===== 冲突文件: $f ====="
+              awk '/^<<<<<<< /{p=1} p{print} /^>>>>>>> /{p=0; print "----"}' "$f"
+            done
             exit 1
           fi
           echo "合并完成: $(git log -1 --oneline)"
